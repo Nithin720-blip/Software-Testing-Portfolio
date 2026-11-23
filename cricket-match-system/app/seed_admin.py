@@ -11,17 +11,22 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
-def seed_admin(username: str = None, email: str = None, password: str = None):
+def seed_admin(username: str = None, email: str = None, password: str = None, db: SessionLocal = None):
     """
     Secure CLI script to provision the system administrator account.
     Public registration as ADMIN is prohibited; this CLI is the sole provisioning mechanism.
+    Can also accept an active db session (e.g. from an isolated test suite).
     """
     admin_user = username or settings.ADMIN_USERNAME
     admin_email = email or settings.ADMIN_EMAIL
     admin_pass = password or settings.ADMIN_PASSWORD
 
-    init_db()
-    db = SessionLocal()
+    close_session = False
+    if db is None:
+        init_db()
+        db = SessionLocal()
+        close_session = True
+
     try:
         existing_user = db.query(User).filter(
             (User.username == admin_user) | (User.email == admin_email)
@@ -54,9 +59,13 @@ def seed_admin(username: str = None, email: str = None, password: str = None):
     except Exception as e:
         db.rollback()
         print(f"[ERROR] Failed to seed admin: {e}", file=sys.stderr)
-        sys.exit(1)
+        if close_session:
+            sys.exit(1)
+        raise e
     finally:
-        db.close()
+        if close_session:
+            db.close()
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Secure CLI script to seed Initial System Administrator")
