@@ -36,6 +36,8 @@ venv/
 htmlcov/
 *.htmlcov
 coverage.xml
+*.db
+
 
 # IDE
 .idea/
