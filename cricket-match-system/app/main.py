@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -17,6 +18,11 @@ from app.routers import (
     standings_router
 )
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
 app = FastAPI(
     title=settings.APP_NAME,
     description=(
@@ -26,7 +32,8 @@ app = FastAPI(
     ),
     version="1.0.0",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan
 )
 
 # CORS Middleware
@@ -53,10 +60,6 @@ app.include_router(matches_router)
 app.include_router(scorecards_router)
 app.include_router(standings_router)
 
-@app.on_event("startup")
-def on_startup():
-    init_db()
-
 @app.get("/", response_class=HTMLResponse)
 def index_redirect():
     return RedirectResponse(url="/dashboard")
@@ -64,14 +67,15 @@ def index_redirect():
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard_view(request: Request):
     return templates.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
+        request=request,
+        name="dashboard.html",
+        context={
             "app_name": settings.APP_NAME,
             "version": "1.0.0",
             "format": "T20 (20 Overs / 120 Legal Balls)"
         }
     )
+
 
 @app.get("/health")
 def health_check():

@@ -11,10 +11,46 @@
 |:---:|---|---|:---:|:---:|:---:|---|
 | **BUG-001** | Lowercase team short code silently auto-uppercased instead of returning HTTP 422 | `app/schemas/team_schema.py` | Medium | High | **CLOSED (FIXED)** | `v.strip().upper()` was mutating input rather than validating. Replaced with strict regex `re.fullmatch(r"^[A-Z]{3}$", v)`. |
 | **BUG-002** | Rapid wicket simulation triggered consecutive over violation | `tests/test_suite_decision_tables.py` | High | High | **CLOSED (FIXED)** | Test loop used same bowler across over boundaries (balls 1–10). Scoring engine correctly caught the violation; test was updated to alternate bowlers after ball 6. |
+| **BUG-003** | Starlette `TemplateResponse` positional argument ordering caused 500 on Web UI | `app/main.py` | High | High | **CLOSED (FIXED)** | Starlette 1.x expects `(request, name, context)`. Passing positional `("dashboard.html", context)` caused Jinja cache key to treat dict as template name (`TypeError: unhashable type: 'dict'`). Resolved using explicit keyword parameters. |
 
 ---
 
 ## 2. Detailed Incident Reports
+
+### Incident Report: BUG-003
+- **Defect Identifier**: `BUG-CMMS-003`
+- **Component / Module**: Web UI Frontend (`/` and `/dashboard`)
+- **Severity**: **High** (Web Interface Unreachable)
+- **Priority**: **P1** (Critical)
+- **Reported By**: User Web Server Execution
+- **Status**: **RESOLVED & VERIFIED**
+- **Date Logged**: November 23, 2026
+
+#### Description:
+Navigating to the root URL `/` or `/dashboard` on the live server triggered an HTTP 500 Internal Server Error with `TypeError: unhashable type: 'dict'`.
+
+#### Root Cause Analysis:
+In modern versions of Starlette (`1.10.0`), the method signature for `Jinja2Templates.TemplateResponse` is:
+`def TemplateResponse(self, request: Request, name: str, context: dict = None, ...)`
+The code previously invoked:
+`templates.TemplateResponse("dashboard.html", {"request": request, ...})`
+Because `"dashboard.html"` was passed in the first position (`request`), and the dictionary in the second position (`name`), Starlette attempted to query Jinja's template cache using the dictionary as the cache key (`self.cache[key]`), throwing `TypeError: unhashable type: 'dict'`.
+
+#### Remediation & Verification:
+Updated `dashboard_view` in `app/main.py` to use keyword arguments:
+```python
+return templates.TemplateResponse(
+    request=request,
+    name="dashboard.html",
+    context={
+        "app_name": settings.APP_NAME,
+        "version": "1.0.0",
+        "format": "T20 (20 Overs / 120 Legal Balls)"
+    }
+)
+```
+Verified with TestClient: Both `/` (redirect) and `/dashboard` now return HTTP `200 OK` (6,423 bytes HTML).
+
 
 ### Incident Report: BUG-001
 - **Defect Identifier**: `BUG-CMMS-001`
