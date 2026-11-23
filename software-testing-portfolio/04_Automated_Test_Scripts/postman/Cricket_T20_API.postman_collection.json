@@ -1,0 +1,263 @@
+{
+  "info": {
+    "name": "Cricket Match Management System (T20) - Automated Test Collection",
+    "_postman_id": "c1f8a847-a890-449e-b928-8745c9284910",
+    "description": "Comprehensive Postman test collection with automated test scripts for T20 Cricket API evaluation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Format is strictly T20', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.format).to.eql('T20');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Admin Login (Seed Token Extraction)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username_or_email\": \"{{admin_user}}\",\n  \"password\": \"{{admin_pass}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 (Login Successful)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.expect(jsonData.access_token).to.be.a('string');",
+              "pm.environment.set('token', jsonData.access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - EP Test: Disallow Public Admin Registration",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"hacker_admin_postman\",\n  \"email\": \"hacker@pm.org\",\n  \"password\": \"Password123!\",\n  \"role\": \"ADMIN\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/register",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "register"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 422 (Admin registration blocked)', function () {",
+              "    pm.response.to.have.status(422);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Create Tournament (Admin Authorized)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman T20 Championship 2026\",\n  \"start_date\": \"2026-06-01\",\n  \"end_date\": \"2026-06-30\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/tournaments",
+          "host": ["{{base_url}}"],
+          "path": ["api", "tournaments"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 (Tournament Created)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.environment.set('tournament_id', jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Create Team A (Valid Short Code CSK)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tournament_id\": {{tournament_id}},\n  \"name\": \"Super Kings Postman\",\n  \"short_code\": \"CSK\",\n  \"home_ground\": \"Chepauk\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/teams",
+          "host": ["{{base_url}}"],
+          "path": ["api", "teams"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.environment.set('team_a_id', jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - BVA Test: Player Age 14 (Invalid Min - 1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Underage Player\",\n  \"age\": 14,\n  \"role\": \"BATSMAN\",\n  \"jersey_number\": 7\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/teams/{{team_a_id}}/players",
+          "host": ["{{base_url}}"],
+          "path": ["api", "teams", "{{team_a_id}}", "players"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 422 (Age 14 rejected)', function () {",
+              "    pm.response.to.have.status(422);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - BVA Test: Player Age 15 (Valid Min Boundary)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Prodigy Player\",\n  \"age\": 15,\n  \"role\": \"BATSMAN\",\n  \"jersey_number\": 7\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/teams/{{team_a_id}}/players",
+          "host": ["{{base_url}}"],
+          "path": ["api", "teams", "{{team_a_id}}", "players"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 (Age 15 accepted)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Dynamic Tournament Standings Table",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/tournaments/{{tournament_id}}/standings",
+          "host": ["{{base_url}}"],
+          "path": ["api", "tournaments", "{{tournament_id}}", "standings"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.expect(jsonData.tournament_id).to.eql(pm.environment.get('tournament_id'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

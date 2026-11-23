@@ -11,10 +11,10 @@ class TeamCreate(BaseModel):
     @field_validator("short_code")
     @classmethod
     def validate_short_code(cls, v: str) -> str:
-        v_upper = v.strip().upper()
-        if not re.fullmatch(r"^[A-Z]{3}$", v_upper):
+        if not re.fullmatch(r"^[A-Z]{3}$", v):
             raise ValueError("Team short code must consist of exactly 3 uppercase alphabetic characters (e.g. 'CSK', 'MI').")
-        return v_upper
+        return v
+
 
 class TeamOut(BaseModel):
     id: int
