@@ -23,7 +23,7 @@ Testing was executed in strict adherence to **academic honesty and zero-fabricat
 | **Postman Requests Executed** | $\ge 5$ | **8 Requests** | **PASS** |
 | **Postman Test Assertions** | $\ge 5$ | **9 Assertions, 0 Failed** | **PASS (100%)** |
 | **Requirements Traceability** | $100\%$ | **100% Traced (20/20 Reqs)** | **FULL COVERAGE** |
-| **Defects Discovered & Resolved** | Documented | **2 Defects Discovered & Closed** | **RESOLVED** |
+| **Application Defects Discovered & Resolved** | Documented | **2 Application Defects Closed** | **RESOLVED** |
 
 ---
 
@@ -85,9 +85,12 @@ TOTAL APPLICATION CODE                                    1180      194        8
 
 ## 5. Defect Summary & Resolution
 
-Two genuine defects were discovered during automated test execution and resolved:
-1. **BUG-001 (Team Short Code Sanitization Bypass)**: Lowercase team short code (`"csk"`) was silently mutated to uppercase rather than rejected. Rectified in `app/schemas/team_schema.py` by requiring strict raw uppercase matches via regex.
-2. **BUG-002 (Consecutive Over Collision in Rapid Loop)**: Test loop attempted to record 10 consecutive deliveries with a single bowler. The core scoring engine correctly identified and halted this violation at the over boundary ($\text{ball } 7$). Test script updated to alternate bowlers across overs.
+Two application defects were resolved. The [defect log](../06_Defect_Reports/Defect_Log.md) records the incidents and verification.
+
+1. **BUG-001 (Lowercase team short code accepted)**. The team validator converted `"csk"` to uppercase before validation. The validator now checks the original input and rejects lowercase codes.
+2. **BUG-003 (Dashboard returned HTTP 500)**. The dashboard passed positional arguments to `TemplateResponse` in the wrong order for the installed Starlette version. The fix uses explicit keyword arguments.
+
+**BUG-002** records a test-script correction. The scoring engine correctly rejected the same bowler at the start of a consecutive over. The test now alternates bowlers across overs.
 
 ---
 
