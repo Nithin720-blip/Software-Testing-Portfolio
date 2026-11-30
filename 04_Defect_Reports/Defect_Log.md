@@ -11,7 +11,7 @@
 |:---:|---|---|:---:|:---:|:---:|---|
 | **BUG-001** | Lowercase team short code silently auto-uppercased instead of returning HTTP 422 | `app/schemas/team_schema.py` | Medium | High | **CLOSED (FIXED)** | `v.strip().upper()` was mutating input rather than validating. Replaced with strict regex `re.fullmatch(r"^[A-Z]{3}$", v)`. |
 | **BUG-002** | Rapid wicket simulation triggered consecutive over violation | `tests/test_suite_decision_tables.py` | High | High | **CLOSED (FIXED)** | Test loop used same bowler across over boundaries (balls 1–10). Scoring engine correctly caught the violation; test was updated to alternate bowlers after ball 6. |
-| **BUG-003** | Team can be saved with a blank name | `app/schemas/team_schema.py` | Medium | Medium | **OPEN** | Name validation counts spaces toward the minimum length. Trim spaces before validating the name. |
+| **BUG-003** | Team can be saved with a blank name | `app/schemas/team_schema.py` | Medium | Medium | **CLOSED(FIXED)** | Name validation counts spaces toward the minimum length. Trim spaces before validating the name. |
 
 ---
 
