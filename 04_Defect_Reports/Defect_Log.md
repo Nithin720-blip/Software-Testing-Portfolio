@@ -11,7 +11,7 @@
 |:---:|---|---|:---:|:---:|:---:|---|
 | **BUG-001** | Lowercase team short code silently auto-uppercased instead of returning HTTP 422 | `app/schemas/team_schema.py` | Medium | High | **CLOSED (FIXED)** | `v.strip().upper()` was mutating input rather than validating. Replaced with strict regex `re.fullmatch(r"^[A-Z]{3}$", v)`. |
 | **BUG-002** | Rapid wicket simulation triggered consecutive over violation | `tests/test_suite_decision_tables.py` | High | High | **CLOSED (FIXED)** | Test loop used same bowler across over boundaries (balls 1–10). Scoring engine correctly caught the violation; test was updated to alternate bowlers after ball 6. |
-| **BUG-003** | Starlette `TemplateResponse` positional argument ordering caused 500 on Web UI | `app/main.py` | High | High | **CLOSED (FIXED)** | Starlette 1.x expects `(request, name, context)`. Passing positional `("dashboard.html", context)` caused Jinja cache key to treat dict as template name (`TypeError: unhashable type: 'dict'`). Resolved using explicit keyword parameters. |
+| **BUG-003** | Team can be saved with a blank name | `app/schemas/team_schema.py` | Medium | Medium | **OPEN** | Name validation counts spaces toward the minimum length. Trim spaces before validating the name. |
 
 ---
 
@@ -19,38 +19,28 @@
 
 ### Incident Report: BUG-003
 - **Defect Identifier**: `BUG-CMMS-003`
-- **Component / Module**: Web UI Frontend (`/` and `/dashboard`)
-- **Severity**: **High** (Web Interface Unreachable)
-- **Priority**: **P1** (Critical)
-- **Reported By**: User Web Server Execution
-- **Status**: **RESOLVED & VERIFIED**
-- **Date Logged**: November 23, 2026
+- **Component / Module**: Team Management (`POST /api/teams`)
+- **Severity**: **Medium**
+- **Priority**: **Medium**
+- **Status**: **OPEN**
 
-#### Description:
-Navigating to the root URL `/` or `/dashboard` on the live server triggered an HTTP 500 Internal Server Error with `TypeError: unhashable type: 'dict'`.
+#### Steps to Reproduce
 
-#### Root Cause Analysis:
-In modern versions of Starlette (`1.10.0`), the method signature for `Jinja2Templates.TemplateResponse` is:
-`def TemplateResponse(self, request: Request, name: str, context: dict = None, ...)`
-The code previously invoked:
-`templates.TemplateResponse("dashboard.html", {"request": request, ...})`
-Because `"dashboard.html"` was passed in the first position (`request`), and the dictionary in the second position (`name`), Starlette attempted to query Jinja's template cache using the dictionary as the cache key (`self.cache[key]`), throwing `TypeError: unhashable type: 'dict'`.
+1. As an admin, open **Teams → Add team**.
+2. Enter three spaces in **Team name** and fill in the other fields with valid values.
+3. Click **Add team**.
 
-#### Remediation & Verification:
-Updated `dashboard_view` in `app/main.py` to use keyword arguments:
-```python
-return templates.TemplateResponse(
-    request=request,
-    name="dashboard.html",
-    context={
-        "app_name": settings.APP_NAME,
-        "version": "1.0.0",
-        "format": "T20 (20 Overs / 120 Legal Balls)"
-    }
-)
-```
-Verified with TestClient: Both `/` (redirect) and `/dashboard` now return HTTP `200 OK` (6,423 bytes HTML).
+#### Expected Result
 
+The app rejects the name and asks for a valid team name.
+
+#### Actual Behavior Indicated by Code Review
+
+The app accepts the three spaces and saves the team with a name that looks blank.
+
+#### Root Cause and Proposed Fix
+
+The name validator counts spaces toward the three-character minimum. Trim leading and trailing spaces before checking the name length.
 
 ### Incident Report: BUG-001
 - **Defect Identifier**: `BUG-CMMS-001`
