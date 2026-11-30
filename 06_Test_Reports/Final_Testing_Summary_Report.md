@@ -94,16 +94,3 @@ Two application defects were resolved. The [defect log](../04_Defect_Reports/Def
 
 ---
 
-## 6. Viva Voce Defense Guide (Key Questions & Model Answers)
-
-#### Q1: Why did you represent overs as integer balls instead of decimals?
-> **Model Answer**: "In cricket, an over contains 6 legal balls. Floating-point numbers represent decimals in base-10, meaning 19.5 + 0.1 becomes 19.6 in floating-point arithmetic rather than rolling over to 20.0. This introduces rounding errors and off-by-one boundary bugs. By storing legal deliveries as integers ($0 \dots 120$ in T20), overs are computed deterministically via $\lfloor \text{balls} / 6 \rfloor$ and remaining balls via $\text{balls} \pmod 6$."
-
-#### Q2: How did you ensure test database isolation?
-> **Model Answer**: "In `conftest.py`, automated tests run against an in-memory SQLite database using `StaticPool`. Each test function runs within an independent database transaction that is rolled back upon test completion (`session.rollback()`). This guarantees that automated tests never mutate development data and leave zero persistent test artifacts."
-
-#### Q3: How is Net Run Rate (NRR) calculated when a team is bowled out?
-> **Model Answer**: "Under official ICC T20 regulations, if a team is bowled out (loses all 10 wickets) in fewer than 20 overs, their run rate is calculated based on the full 20-over quota (120 balls), not the actual overs faced. Our `StandingsCalculator` explicitly handles this condition by setting `balls_faced_for_nrr = 120` whenever `wickets >= 10`."
-
-#### Q4: How is the non-consecutive over rule enforced?
-> **Model Answer**: "The `innings` entity tracks `last_over_bowler_id`. When a delivery occurs at an over boundary ($\text{balls} \pmod 6 == 0$ and $\text{balls} > 0$), the scoring engine verifies whether `req.bowler_id == innings.last_over_bowler_id`. If they match, HTTP 400 is raised."
