@@ -8,7 +8,7 @@ from app.models.team import Team
 from app.models.player import Player
 from app.models.match import Match, MatchStatus, MatchLineup, TossDecision
 from app.models.user import UserRole
-from app.schemas.match_schema import MatchCreate, MatchOut, LineupSubmitRequest, TossRequest
+from app.schemas.match_schema import MatchCreate, MatchOut, MatchLineupOut, LineupSubmitRequest, TossRequest
 from app.services.auth_service import require_roles
 from app.services.match_state_machine import MatchStateMachine
 
@@ -55,6 +55,13 @@ def get_match(match_id: int, db: Session = Depends(get_db)):
     if not m:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found.")
     return m
+
+@router.get("/{match_id}/lineup", response_model=List[MatchLineupOut])
+def get_match_lineup(match_id: int, db: Session = Depends(get_db)):
+    match = db.get(Match, match_id)
+    if not match:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found.")
+    return match.lineups
 
 @router.post("/{match_id}/lineup", status_code=status.HTTP_200_OK)
 def submit_playing_xi(

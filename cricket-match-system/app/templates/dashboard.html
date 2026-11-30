@@ -1,86 +1,63 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="hero-banner shadow-sm">
-    <div class="container">
-        <h1 class="display-6 fw-bold">🏏 T20 Cricket Match Management System</h1>
-        <p class="lead mb-2">Designed specifically for Software Testing Laboratory evaluation (20 Marks).</p>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <span class="badge bg-light text-dark badge-rule">Format: Strictly T20</span>
-            <span class="badge bg-success badge-rule">20 Overs = 120 Legal Deliveries</span>
-            <span class="badge bg-info badge-rule">Bowler Quota = Max 4 Overs (24 Balls)</span>
-            <span class="badge bg-warning text-dark badge-rule">Non-Consecutive Over Rule Enforced</span>
-            <span class="badge bg-danger badge-rule">Playing XI = Exactly 11</span>
-        </div>
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace">
+        <a class="brand" href="#overview">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>Pitchside<span class="brand-sub">T20 MATCH CENTRE</span></span>
+        </a>
+        <nav class="primary-nav" aria-label="Main navigation">
+            <a href="#overview" data-page="overview"><span class="nav-icon icon-overview" aria-hidden="true"></span>Overview</a>
+            <a href="#matches" data-page="matches"><span class="nav-icon icon-matches" aria-hidden="true"></span>Matches</a>
+            <a href="#teams" data-page="teams"><span class="nav-icon icon-teams" aria-hidden="true"></span>Teams</a>
+            <a href="#standings" data-page="standings"><span class="nav-icon icon-standings" aria-hidden="true"></span>Standings</a>
+        </nav>
+        <a class="docs-link" href="/docs"><span class="nav-icon icon-docs" aria-hidden="true"></span>API documentation <span aria-hidden="true">↗</span></a>
+    </aside>
+
+    <div class="workspace">
+        <header class="topbar">
+            <span class="breadcrumb">Match centre <span aria-hidden="true">/</span> <strong id="section-name">Overview</strong></span>
+            <div class="top-actions">
+                <label for="tournament-select" class="visually-hidden">Tournament</label>
+                <select id="tournament-select" disabled><option>All tournaments</option></select>
+                <div id="account"><button type="button" class="button button-primary" data-action="login">Sign in</button></div>
+            </div>
+        </header>
+        <div class="notice" id="notice" role="status" hidden></div>
+        <main id="content" class="content" tabindex="-1">
+            <p class="empty">Loading match centre…</p>
+        </main>
     </div>
 </div>
 
-<div class="row g-4 mb-4">
-    <div class="col-md-3">
-        <div class="card h-100 shadow-sm border-0 border-top border-primary border-4">
-            <div class="card-body">
-                <h5 class="card-title text-primary">Equivalence Partitioning</h5>
-                <p class="card-text text-muted small">Valid and invalid input domain partitions for Player Age ($15 \le \text{Age} \le 50$), Short Codes, and Squad counts.</p>
-                <a href="/docs#/Player%20Management%20%26%20Squad%20Building" class="btn btn-sm btn-outline-primary">Test EP Endpoints</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card h-100 shadow-sm border-0 border-top border-success border-4">
-            <div class="card-body">
-                <h5 class="card-title text-success">Boundary Value Analysis</h5>
-                <p class="card-text text-muted small">Rigorous tests for Age (14, 15, 50, 51), Bowler balls (0, 1, 23, 24, 25), and Squad size ($0 \dots 18$).</p>
-                <a href="/docs#/Scorecard%20%26%20Live%20Scoring%20Engine" class="btn btn-sm btn-outline-success">Test BVA Endpoints</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card h-100 shadow-sm border-0 border-top border-warning border-4">
-            <div class="card-body">
-                <h5 class="card-title text-warning">Decision Table Testing</h5>
-                <p class="card-text text-muted small">Multi-condition business rules for match results: Chased Target vs All Out vs Rain Abandoned vs Tied.</p>
-                <a href="/docs#/T20%20Match%20Management%20%26%20Lifecycle" class="btn btn-sm btn-outline-warning">Test Decision Tables</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card h-100 shadow-sm border-0 border-top border-danger border-4">
-            <div class="card-body">
-                <h5 class="card-title text-danger">State Transitions</h5>
-                <p class="card-text text-muted small">Deterministic state machine: SCHEDULED $\to$ LINEUP_SUBMITTED $\to$ TOSS_DONE $\to$ INNINGS_1 $\to$ INNINGS_BREAK $\to$ INNINGS_2 $\to$ COMPLETED.</p>
-                <a href="/docs#/T20%20Match%20Management%20%26%20Lifecycle" class="btn btn-sm btn-outline-danger">Test State Machine</a>
-            </div>
-        </div>
-    </div>
-</div>
+<dialog id="editor" aria-labelledby="dialog-title">
+    <form id="editor-form">
+        <header class="dialog-heading">
+            <h2 id="dialog-title"></h2>
+            <button type="button" class="button button-quiet close-button" data-action="close" aria-label="Close dialog">×</button>
+        </header>
+        <div id="editor-fields"></div>
+        <p class="form-error" id="editor-error" role="alert" hidden></p>
+        <div id="editor-actions" class="dialog-actions"></div>
+    </form>
+</dialog>
 
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white py-3">
-        <h5 class="mb-0 fw-bold">🚀 Quick Testing Actions & Swagger Navigation</h5>
-    </div>
-    <div class="card-body">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <h6>1. Authentication & Role Guards</h6>
-                <ul>
-                    <li><code>POST /api/auth/register</code> - Self-register as <code>VIEWER</code> or <code>SCORER</code> (disallows <code>ADMIN</code>).</li>
-                    <li><code>POST /api/auth/login</code> - Generate JWT Bearer token.</li>
-                    <li>Admin seeded account: <code>admin@crickettournament.org</code></li>
-                </ul>
-            </div>
-            <div class="col-md-6">
-                <h6>2. Match & Scorecard Engine</h6>
-                <ul>
-                    <li><code>POST /api/matches/{id}/lineup</code> - Submit Playing XI (11 players, 1 captain, 1 WK).</li>
-                    <li><code>POST /api/matches/{id}/score/delivery</code> - Ball-by-ball scoring with integer balls.</li>
-                    <li><code>GET /api/tournaments/{id}/standings</code> - Real-time dynamic standings & NRR.</li>
-                </ul>
-            </div>
+<template id="overview-banner">
+    <section class="hero">
+        <div class="hero-content">
+            <p class="hero-meta"><span></span> T20 CRICKET</p>
+            <h1>Cricket Match<br>Management System</h1>
+            <p>Follow fixtures, scorecards and tournament standings from one match centre.</p>
         </div>
-        <div class="mt-3">
-            <a href="/docs" target="_blank" class="btn btn-primary px-4">Open Interactive Swagger UI (/docs)</a>
-            <a href="/health" target="_blank" class="btn btn-outline-secondary ms-2">API Health Status</a>
+        <div class="field-art" aria-hidden="true">
+            <div class="field-boundary"></div>
+            <div class="field-circle"></div>
+            <div class="field-wicket"></div>
+            <span class="field-ball field-ball-one"></span>
+            <span class="field-ball field-ball-two"></span>
         </div>
-    </div>
-</div>
+    </section>
+</template>
 {% endblock %}

@@ -50,6 +50,7 @@ base_dir = os.path.dirname(os.path.abspath(__file__))
 templates_dir = os.path.join(base_dir, "templates")
 os.makedirs(templates_dir, exist_ok=True)
 templates = Jinja2Templates(directory=templates_dir)
+app.mount("/static", StaticFiles(directory=os.path.join(base_dir, "static")), name="static")
 
 # Register REST Routers
 app.include_router(auth_router)

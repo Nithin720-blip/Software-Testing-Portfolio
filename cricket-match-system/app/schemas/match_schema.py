@@ -21,6 +21,11 @@ class LineupPlayerItem(BaseModel):
     is_captain: bool = False
     is_wicket_keeper: bool = False
 
+class MatchLineupOut(LineupPlayerItem):
+    team_id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
 class LineupSubmitRequest(BaseModel):
     team_id: int
     players: List[LineupPlayerItem] = Field(..., description="Exactly 11 nominated players")
