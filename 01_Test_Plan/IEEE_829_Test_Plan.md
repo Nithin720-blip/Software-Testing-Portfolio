@@ -90,11 +90,10 @@ Additionally, it showcases automated API integration testing (via Pytest and Pos
 ---
 
 ## 7. Test Deliverables Portfolio Summary
-1. `01_Test_Plan/IEEE_829_Test_Plan.md` (This document)
-2. `02_Requirements_Traceability_Matrix/RTM_T20.md` (100% Traced)
-3. `03_Black_Box_Test_Specifications/` (EP, BVA, Decision Tables, State Transitions)
-4. `04_Automated_Test_Scripts/` (Pytest test suites & Postman collection)
-5. `05_Test_Execution_Reports/` (Pytest terminal log & HTML coverage report)
-6. `06_Defect_Reports/Defect_Log.md` (Authentic bug tracking log)
-7. `07_Screenshots/Execution_Logs_and_Evidence.md` (Newman run & test pass evidence)
-8. `08_Final_Testing_Summary/Final_Testing_Summary_Report.md` (Executive summary & Viva defense)
+1. [Test plan](IEEE_829_Test_Plan.md)
+2. [Black-box test specifications](../02_Test_Case_Design) and [requirements traceability matrix](../02_Test_Case_Design/RTM_T20.md)
+3. [Test execution logs and evidence](../03_Test_Execution)
+4. [Defect log and report template](../04_Defect_Reports)
+5. [Pytest scripts and Postman collection](../05_Test_Automation)
+6. [Final testing summary](../06_Test_Reports/Final_Testing_Summary_Report.md) and generated HTML coverage under `06_Test_Reports/htmlcov/`
+7. [Application and coverage screenshots](../07_Screenshots)

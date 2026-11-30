@@ -85,7 +85,7 @@ TOTAL APPLICATION CODE                                    1180      194        8
 
 ## 5. Defect Summary & Resolution
 
-Two application defects were resolved. The [defect log](../06_Defect_Reports/Defect_Log.md) records the incidents and verification.
+Two application defects were resolved. The [defect log](../04_Defect_Reports/Defect_Log.md) records the incidents and verification.
 
 1. **BUG-001 (Lowercase team short code accepted)**. The team validator converted `"csk"` to uppercase before validation. The validator now checks the original input and rejects lowercase codes.
 2. **BUG-003 (Dashboard returned HTTP 500)**. The dashboard passed positional arguments to `TemplateResponse` in the wrong order for the installed Starlette version. The fix uses explicit keyword arguments.

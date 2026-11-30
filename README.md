@@ -77,10 +77,10 @@ To run individual black-box suites, use one of these commands from the same dire
 In the same test window, run pytest with `pytest-cov` to get file-by-file statement coverage and a browser report.
 
 ```powershell
-..\.venv\Scripts\python.exe -m pytest tests -q --cov=app --cov-report=term-missing --cov-report=html:htmlcov
+..\.venv\Scripts\python.exe -m pytest tests -q --cov=app --cov-report=term-missing --cov-report=html:../06_Test_Reports/htmlcov
 ```
 
-Read the `TOTAL` row in the terminal for overall coverage. Open `cricket-match-system/htmlcov/index.html` to see the lines the suite reached in each file.
+Read the `TOTAL` row in the terminal for overall coverage. Open `06_Test_Reports/htmlcov/index.html` to see the lines the suite reached in each file.
 
 ### Postman collection with Newman
 
@@ -98,7 +98,7 @@ $env:DATABASE_URL = 'sqlite:///./newman-test.db'
 Keep the server running. From the repository root in another PowerShell window, run the collection.
 
 ```powershell
-Set-Location .\software-testing-portfolio\04_Automated_Test_Scripts\postman
+Set-Location .\05_Test_Automation\postman
 newman.cmd run .\Cricket_T20_API.postman_collection.json -e .\Local_Test.postman_environment.json --env-var 'base_url=http://127.0.0.1:8013'
 ```
 
@@ -110,41 +110,41 @@ If you customized the Admin account, use a local copy of the environment file wi
 
 The dashboard shows tournament and team counts, the scheduled Royal vs Chennai fixture, and the standings before play starts.
 
-![Pitchside overview showing the scheduled RCB versus CSK fixture and the standings table](software-testing-portfolio/07_Screenshots/pitchside-overview.png)
+![Pitchside overview showing the scheduled RCB versus CSK fixture and the standings table](07_Screenshots/pitchside-overview.png)
 
 ### Add a team
 
 The Admin selects a tournament and enters the team name, a three-letter uppercase code, and its home ground.
 
-![Admin Add team dialog with tournament, team name, three-letter code, and home ground fields](software-testing-portfolio/07_Screenshots/pitchside-add-team.png)
+![Admin Add team dialog with tournament, team name, three-letter code, and home ground fields](07_Screenshots/pitchside-add-team.png)
 
 ### Schedule a match
 
 The Admin selects two teams from the same tournament, sets the venue, and enters the start date and time.
 
-![Schedule match dialog showing Royal and Chennai selected as the participating teams](software-testing-portfolio/07_Screenshots/pitchside-schedule-match.png)
+![Schedule match dialog showing Royal and Chennai selected as the participating teams](07_Screenshots/pitchside-schedule-match.png)
 
 ### Create an account
 
 The public form accepts Viewer and Scorer registrations. Admin accounts are created with the seed command above.
 
-![Public Create account dialog with username, email, password, and a role selector showing Viewer](software-testing-portfolio/07_Screenshots/pitchside-create-account.png)
+![Public Create account dialog with username, email, password, and a role selector showing Viewer](07_Screenshots/pitchside-create-account.png)
 
 ### Archived pytest coverage
 
 This screenshot records an earlier run at **84% statement coverage**, with 1,180 statements measured and 194 missed. A later run on the updated backend measured **83%**, with all 39 tests passing.
 
-![Archived pytest terminal coverage table showing 84 percent total statement coverage](software-testing-portfolio/07_Screenshots/pytest-coverage-archived.png)
+![Archived pytest terminal coverage table showing 84 percent total statement coverage](07_Screenshots/pytest-coverage-archived.png)
 
 ## Portfolio deliverables
 
 | Deliverable | Location |
 | --- | --- |
-| Test plan and scope | [Test plan](software-testing-portfolio/01_Test_Plan/IEEE_829_Test_Plan.md) |
-| Requirements traceability | [Traceability matrix](software-testing-portfolio/02_Requirements_Traceability_Matrix/RTM_T20.md) |
-| Test case design | [Black-box test specifications](software-testing-portfolio/03_Black_Box_Test_Specifications) |
-| Automation | [Pytest suite](cricket-match-system/tests) and [Postman collection](software-testing-portfolio/04_Automated_Test_Scripts/postman) |
-| Execution results | [Pytest output](software-testing-portfolio/05_Test_Execution_Reports/pytest_run_output.txt) and [Newman output](software-testing-portfolio/05_Test_Execution_Reports/newman_run_output.txt) |
-| Defect reports | [Defect log](software-testing-portfolio/06_Defect_Reports/Defect_Log.md) |
-| Execution evidence | [Evidence folder](software-testing-portfolio/07_Screenshots) |
-| Final results | [Final testing summary](software-testing-portfolio/08_Final_Testing_Summary/Final_Testing_Summary_Report.md) and [conclusion](Conclusion.md) |
+| Test plan and scope | [Test plan](01_Test_Plan/IEEE_829_Test_Plan.md) |
+| Test case design and traceability | [Black-box test specifications](02_Test_Case_Design) and [traceability matrix](02_Test_Case_Design/RTM_T20.md) |
+| Test execution | [Pytest output](03_Test_Execution/pytest_run_output.txt), [Newman output](03_Test_Execution/newman_run_output.txt), and [execution evidence](03_Test_Execution/Execution_Logs_and_Evidence.md) |
+| Defect reports | [Defect log](04_Defect_Reports/Defect_Log.md) |
+| Test automation | [Portfolio test scripts](05_Test_Automation), including the [Postman collection](05_Test_Automation/postman), and the [application pytest suite](cricket-match-system/tests) |
+| Test reports | [Final testing summary](06_Test_Reports/Final_Testing_Summary_Report.md) |
+| Screenshots | [Pitchside and coverage screenshots](07_Screenshots) |
+| Conclusion | [Project conclusion](Conclusion.md) |
