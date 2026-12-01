@@ -1,17 +1,15 @@
 # Authentic Defect Tracking Log & Bug Reports
-**Project**: Cricket Match Management System (T20 Format)  
-**Standard**: IEEE 829 Software Test Incident Report Format  
-**Evaluation**: Software Testing Laboratory Assignment (20 Marks)  
-
+ 
 ---
 
 ## 1. Defect Summary Table
 
 | Defect ID | Summary / Title | Module | Severity | Priority | Status | Root Cause & Resolution |
 |:---:|---|---|:---:|:---:|:---:|---|
-| **BUG-001** | Lowercase team short code silently auto-uppercased instead of returning HTTP 422 | `app/schemas/team_schema.py` | Medium | High | **CLOSED (FIXED)** | `v.strip().upper()` was mutating input rather than validating. Replaced with strict regex `re.fullmatch(r"^[A-Z]{3}$", v)`. |
-| **BUG-002** | Rapid wicket simulation triggered consecutive over violation | `tests/test_suite_decision_tables.py` | High | High | **CLOSED (FIXED)** | Test loop used same bowler across over boundaries (balls 1–10). Scoring engine correctly caught the violation; test was updated to alternate bowlers after ball 6. |
-| **BUG-003** | Team can be saved with a blank name | `app/schemas/team_schema.py` | Medium | Medium | **CLOSED(FIXED)** | Name validation counts spaces toward the minimum length. Trim spaces before validating the name. |
+| **001** | Lowercase team code was accepted | `app/schemas/team_schema.py` | Medium | High | **CLOSED (FIXED)** | The app changed `csk` to `CSK`. The fix rejects lowercase codes. |
+| **002** | Wicket simulation failed on ball 7 | `tests/test_suite_decision_tables.py` | High | High | **CLOSED (FIXED)** | The test used the same bowler for two overs in a row. It now switches bowlers after ball 6. |
+| **003** | A team could be saved with a blank name | `app/schemas/team_schema.py` | Medium | Medium | **CLOSED (FIXED)** | Three spaces passed the length check. Trim spaces before checking the name. |
+| **004** | A match can be scheduled after the tournament ends | `app/routers/matches.py` | Medium | Medium | **CLOSED** | The app saves the match without checking the tournament dates. Reject dates outside the tournament’s date range. |
 
 ---
 
@@ -115,3 +113,26 @@ The test script attempted to record balls 1 through 10 using only a single bowle
 #### Remediation:
 The business logic accurately protected cricket invariants. The test script was updated to accurately simulate reality by allocating Over 1 (balls 1–6) to Bowler 1 and Over 2 (balls 7–10) to Bowler 2.
 All 10 wickets were recorded across two legal overs, leading to an All-Out victory by runs.
+
+---
+
+### Incident Report: BUG-004
+- **Defect Identifier**: `BUG-CMMS-004`
+- **Component / Module**: Match Scheduling (`POST /api/matches`)
+- **Severity**: **Medium**
+- **Priority**: **Medium**
+- **Status**: **OPEN**
+
+#### Steps to Reproduce
+
+1. As an admin, use a tournament with two teams that runs from December 10 to 20, 2026.
+2. Open **Matches → Schedule match**. Select the tournament and both teams, enter a venue, and set the start date to December 25, 2026.
+3. Click **Schedule match**.
+
+#### Expected Result
+
+The app rejects the date and asks for one within the tournament’s date range.
+
+#### Actual Result
+
+The app saves the match for December 25, five days after the tournament ends. This was verified by running the scheduling function against an in-memory database.
