@@ -6,15 +6,9 @@
 
 ---
 
-## 1. Test Plan Identifier & Approvals
-- **Identifier**: `TP-CMMS-T20-FINAL-V1.0`
-- **Lead QA Engineer**: Software Testing Candidate
-- **Academic Evaluator**: Software Testing Laboratory Assessor
-- **Evaluation Weight**: 20 Marks
 
----
 
-## 2. Introduction & Purpose
+## 1. Introduction & Purpose
 This document provides the definitive Master Test Plan for the **Cricket Match Management System (T20 Format)**. The application is built using Python (FastAPI), MySQL/SQLAlchemy, and Pytest. The primary objective is to demonstrate four core Black-Box testing techniques:
 1. **Equivalence Partitioning (EP)**
 2. **Boundary Value Analysis (BVA)**
@@ -25,9 +19,9 @@ Additionally, it showcases automated API integration testing (via Pytest and Pos
 
 ---
 
-## 3. Items Under Test & Scope
+## 2. Items Under Test & Scope
 
-### 3.1 Modules Under Test
+### 2.1 Modules Under Test
 - **Module 1: Authentication & Access Control**
   - Registration role guards (`VIEWER` and `SCORER` permitted; `ADMIN` strictly prohibited).
   - Secure CLI admin provisioning (`python -m app.seed_admin`).
@@ -53,15 +47,15 @@ Additionally, it showcases automated API integration testing (via Pytest and Pos
   - Dynamic points table calculation from completed match records.
   - Official T20 Net Run Rate (NRR) computation with 120-ball all-out normalization.
 
-### 3.2 Features Excluded from Scope
+### 2.2 Features Excluded from Scope
 - Formats other than T20 (ODIs, Test matches, and custom over matches are permanently excluded).
 - Ticketing and payment gateway processing.
 
 ---
 
-## 4. Test Strategy & Architectural Isolation
+## 3. Test Strategy & Architectural Isolation
 
-### 4.1 Test Database Isolation (Zero Contamination)
+### 3.1 Test Database Isolation (Zero Contamination)
 - **Problem Statement**: Running automated test suites against a development or production database causes state contamination, dirty reads, and flaky assertions.
 - **Remediation**:
   - Development Database: `DATABASE_URL=mysql+pymysql://.../cricket_dev_db` (with SQLite file fallback).
@@ -69,27 +63,27 @@ Additionally, it showcases automated API integration testing (via Pytest and Pos
   - In `conftest.py`, Pytest initializes the schema on an in-memory SQLite engine using `StaticPool`.
   - Every individual test function runs inside an isolated transaction that is rolled back upon test completion (`session.rollback()`).
 
-### 4.2 Multi-Layer Verification Hierarchy
+### 3.2 Multi-Layer Verification Hierarchy
 1. **Unit / Rules Layer**: Pure functions, over conversions ($119 \text{ balls} = \text{"19.5"}$), and NRR formulas.
 2. **API Integration Layer**: FastAPI `TestClient` executing HTTP endpoints against isolated test database sessions.
 3. **CLI / End-to-End Layer**: Postman collection executed via the Newman CLI runner against the live HTTP service.
 
 ---
 
-## 5. Pass/Fail Criteria
+## 4. Pass/Fail Criteria
 - **Test Suite Pass**: $100\%$ of all automated Pytest scenarios and Newman assertion tests must pass without uncaught exceptions.
 - **Code Coverage Target**: $\ge 80\%$ line coverage across all application modules. (Actual achieved: **84%**).
 - **Security Invariant**: Any public attempt to register an `ADMIN` account must be rejected with HTTP `422`.
 
 ---
 
-## 6. Suspension and Resumption Criteria
+## 5. Suspension and Resumption Criteria
 - **Suspension**: Failure of database driver or corruption of isolated test fixtures.
 - **Resumption**: Re-initialization of memory database pool and fixture teardown.
 
 ---
 
-## 7. Test Deliverables Portfolio Summary
+## 6. Test Deliverables Portfolio Summary
 1. [Test plan](IEEE_829_Test_Plan.md)
 2. [Black-box test specifications](../02_Test_Case_Design) and [requirements traceability matrix](../02_Test_Case_Design/RTM_T20.md)
 3. [Test execution logs and evidence](../03_Test_Execution)
