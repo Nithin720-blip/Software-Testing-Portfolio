@@ -101,3 +101,47 @@ def test_player_age_bva_boundaries(client, db_session):
     }, headers=headers)
     assert res_age_15.status_code == 201
     assert res_age_15.json()["age"] == 15
+
+
+def test_match_schedule_respects_tournament_dates(client, db_session):
+    from datetime import date
+
+    from app.config import settings
+    from app.models.team import Team
+    from app.models.tournament import Tournament
+    from app.seed_admin import seed_admin
+
+    seed_admin(db=db_session)
+    login = client.post("/api/auth/login", json={
+        "username_or_email": settings.ADMIN_USERNAME,
+        "password": settings.ADMIN_PASSWORD,
+    })
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    tournament = Tournament(name="Scheduling Cup", start_date=date(2026, 12, 10), end_date=date(2026, 12, 20))
+    db_session.add(tournament)
+    db_session.flush()
+    home = Team(tournament_id=tournament.id, name="Chennai", short_code="CSK", home_ground="Chepauk")
+    away = Team(tournament_id=tournament.id, name="Bengaluru", short_code="RCB", home_ground="Chinnaswamy")
+    db_session.add_all([home, away])
+    db_session.flush()
+    payload = {
+        "tournament_id": tournament.id,
+        "team_a_id": home.id,
+        "team_b_id": away.id,
+        "venue": "Chepauk",
+    }
+
+    for scheduled_at in ("2026-12-09T23:59:59", "2026-12-25T18:00:00"):
+        response = client.post("/api/matches", json={**payload, "scheduled_at": scheduled_at}, headers=headers)
+        assert response.status_code == 422
+        assert response.json()["detail"] == "Match date must be between 2026-12-10 and 2026-12-20, inclusive."
+
+    boundary_times = ["2026-12-10T00:00:00", "2026-12-20T23:59:59"]
+    for scheduled_at in boundary_times:
+        response = client.post("/api/matches", json={**payload, "scheduled_at": scheduled_at}, headers=headers)
+        assert response.status_code == 201
+
+    matches = client.get("/api/matches").json()
+    assert sorted(match["scheduled_at"] for match in matches if match["tournament_id"] == tournament.id) == boundary_times

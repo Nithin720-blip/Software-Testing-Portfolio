@@ -9,7 +9,7 @@
 | **001** | Lowercase team code was accepted | `app/schemas/team_schema.py` | Medium | High | **CLOSED (FIXED)** | The app changed `csk` to `CSK`. The fix rejects lowercase codes. |
 | **002** | Wicket simulation failed on ball 7 | `tests/test_suite_decision_tables.py` | High | High | **CLOSED (FIXED)** | The test used the same bowler for two overs in a row. It now switches bowlers after ball 6. |
 | **003** | A team could be saved with a blank name | `app/schemas/team_schema.py` | Medium | Medium | **CLOSED (FIXED)** | Three spaces passed the length check. Trim spaces before checking the name. |
-| **004** | A match can be scheduled after the tournament ends | `app/routers/matches.py` | Medium | Medium | **CLOSED** | The app saves the match without checking the tournament dates. Reject dates outside the tournament’s date range. |
+| **004** | A match could be scheduled after the tournament ends | `app/routers/matches.py` | Medium | Medium | **CLOSED (FIXED)** | The scheduler now rejects dates outside the tournament’s date range. |
 
 ---
 
@@ -20,7 +20,7 @@
 - **Component / Module**: Team Management (`POST /api/teams`)
 - **Severity**: **Medium**
 - **Priority**: **Medium**
-- **Status**: **OPEN**
+- **Status**: **CLOSED**
 
 #### Steps to Reproduce
 
@@ -121,7 +121,7 @@ All 10 wickets were recorded across two legal overs, leading to an All-Out victo
 - **Component / Module**: Match Scheduling (`POST /api/matches`)
 - **Severity**: **Medium**
 - **Priority**: **Medium**
-- **Status**: **OPEN**
+- **Status**: **CLOSED (FIXED)**
 
 #### Steps to Reproduce
 
@@ -133,6 +133,10 @@ All 10 wickets were recorded across two legal overs, leading to an All-Out victo
 
 The app rejects the date and asks for one within the tournament’s date range.
 
-#### Actual Result
+#### Actual Result Before the Fix
 
-The app saves the match for December 25, five days after the tournament ends. This was verified by running the scheduling function against an in-memory database.
+The app saved the match for December 25, five days after the tournament ended.
+
+#### Fix and Verification
+
+The scheduler now checks the match date against the tournament’s start and end dates before saving. The December 25 fixture and a date before the tournament both return HTTP 422. Fixtures on December 10 and December 20 still save successfully.

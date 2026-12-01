@@ -32,6 +32,13 @@ def schedule_match(
             detail="One or both participating teams do not exist in this tournament."
         )
 
+    match_date = req.scheduled_at.date()
+    if not tournament.start_date <= match_date <= tournament.end_date:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Match date must be between {tournament.start_date} and {tournament.end_date}, inclusive."
+        )
+
     match = Match(
         tournament_id=req.tournament_id,
         team_a_id=req.team_a_id,
